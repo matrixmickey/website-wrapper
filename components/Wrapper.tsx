@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
-
-const apps = [
-    { slug: "a-game-of-a-game-of-thrones", name: "A Game Of A Game Of Thrones", url: process.env.NEXT_PUBLIC_A_GAME_OF_A_GAME_OF_THRONES_URL },
-    { slug: "college-bowl-pool", name: "College Bowl Pool", url: process.env.NEXT_PUBLIC_COLLEGE_BOWL_POOL_URL },
-];
+import { useEffect, useState } from "react";
+import { apps, isAppSlug, LAST_APP_COOKIE } from "@/lib/apps";
 
 export default function Wrapper({authorization, initialApp}: {authorization: React.ReactNode, initialApp?: string}) {
     const [selectedSlug, setSelectedSlug] = useState(
-        apps.find((app) => app.slug === initialApp)?.slug ?? apps[0].slug
+        isAppSlug(initialApp) ? initialApp : apps[0].slug
     );
     const selectedApp = apps.find((app) => app.slug === selectedSlug)!;
+
+    useEffect(() => {
+        document.cookie = `${LAST_APP_COOKIE}=${selectedSlug}; path=/; max-age=31536000; samesite=lax; secure`;
+    }, [selectedSlug]);
 
     function selectApp(slug: string) {
         setSelectedSlug(slug);
